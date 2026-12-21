@@ -206,6 +206,7 @@ EMAIL_HOST_USER=
 EMAIL_HOST_PASSWORD=
 EMAIL_USE_TLS=
 ADMIN_NOTIFY_EMAIL=
+SUPPORT_EMAIL=support@prahamya.com
 ```
 
 `NEXT_PUBLIC_SITE_URL` is used to build links inside verification, reset and order emails — set it to your production HTTPS domain before going live.
@@ -215,6 +216,7 @@ Deploy on Vercel (or any Node host) with these variables. In Supabase → Authen
 ## Notes & sensible next steps
 
 - **Payments**: checkout supports Cash on Delivery and "Pay online (UPI / Card)" where the concierge shares a payment link. No payment gateway is connected yet — integrate Razorpay/Cashfree inside `POST /api/orders` or as a webhook that flips `payment_status` to `paid`.
+- **Support address:** `SUPPORT_EMAIL` (defaults to `support@prahamya.com`) is shown in the password-changed and sign-in alert emails and is used as the **Reply-To** for all outgoing emails, so customer replies land in the support inbox. `ADMIN_NOTIFY_EMAIL` remains the recipient for internal new-order alerts.
 - **Transactional email**: signup verification, welcome, passwordless sign-in codes, password reset + confirmation, sign-in alerts, order confirmations, admin new-order alerts and shipping/status updates are all wired to SMTP. Order emails run through Next.js `after()` so a slow mail server never blocks checkout or admin updates. If you later add WhatsApp/SMS alerts, hook them into the same notification helpers in `lib/email/notifications.ts`.
 - **Image optimisation**: seeded product photos are from Pexels (free license) and the brand logo is stored at `public/images/logo.webp`. New photos uploaded from the admin are served from Supabase Storage; replace seeded photos any time via the uploader. Removed images are only unlinked from the product/category/banner; their files remain in the bucket for reuse and can be pruned periodically in Supabase → Storage.
 - **Admin roles**: to add another admin, create the user in Supabase Auth and set their `profiles.role` to `admin`.

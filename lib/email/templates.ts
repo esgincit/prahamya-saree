@@ -2,6 +2,8 @@ import { formatINR } from "../format";
 import { ORDER_STATUS_META, type Order, type OrderEvent, type OrderStatus } from "../types";
 import { EMAIL_LOGO_CID } from "./logo-data";
 
+export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "support@prahamya.com";
+
 export function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001").replace(/\/+$/, "");
 }
@@ -237,7 +239,7 @@ export function passwordChangedEmail({ name }: { name: string }): EmailTemplate 
     title: `Your password has been updated, ${esc(firstName(name))}.`,
     intro: "This is a quick confirmation that the password for your Prahamya account was changed successfully. You can now sign in with your new password.",
     body: `
-      ${panel(`<strong>Didn't make this change?</strong> Reset your password immediately using “Forgot password?” on the sign-in page and write to us at <a href="mailto:verify@esgos.app" style="color:${COLORS.wine};">verify@esgos.app</a>.`, "warm")}
+      ${panel(`<strong>Didn't make this change?</strong> Reset your password immediately using “Forgot password?” on the sign-in page and write to us at <a href="mailto:${SUPPORT_EMAIL}" style="color:${COLORS.wine};">${SUPPORT_EMAIL}</a>.`, "warm")}
       ${button(`${getSiteUrl()}/account`, "Sign In to Your Account")}
     `,
     footnote: "For your security, all other password reset links have been deactivated.",
@@ -292,7 +294,7 @@ export function signinAlertEmail({ name, time, device }: { name: string; time: s
     intro: "Your Prahamya account was just accessed with your password. If this was you, no action is needed.",
     body: `
       ${panel(`<strong>When:</strong> ${esc(time)}<br /><strong>Device / browser:</strong> ${esc(device)}`, "plain")}
-      <p style="margin:0;font-size:13px;color:${COLORS.muted};">If this wasn't you, please reset your password right away using “Forgot password?” on the sign-in page and write to us at <a href="mailto:verify@esgos.app" style="color:${COLORS.wine};">verify@esgos.app</a>.</p>
+      <p style="margin:0;font-size:13px;color:${COLORS.muted};">If this wasn't you, please reset your password right away using “Forgot password?” on the sign-in page and write to us at <a href="mailto:${SUPPORT_EMAIL}" style="color:${COLORS.wine};">${SUPPORT_EMAIL}</a>.</p>
       ${button(`${getSiteUrl()}/account`, "Go to My Account")}
     `,
     footnote: "You receive this alert because email sign-in alerts are enabled for your account.",

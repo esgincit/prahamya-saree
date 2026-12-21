@@ -66,7 +66,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       subject: input.subject,
       html: input.html,
       text: input.text,
-      replyTo: input.replyTo || process.env.ADMIN_NOTIFY_EMAIL || process.env.EMAIL_HOST_USER,
+      replyTo: input.replyTo || process.env.SUPPORT_EMAIL || "support@prahamya.com",
       // Inline full-colour logo (CID) so the complete brand mark shows in every email
       // without relying on external image hosting or risking a cropped hotlink.
       attachments: [
