@@ -25,6 +25,7 @@ import {
 import { cn, formatDate, formatINR } from "@/lib/format";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ORDER_STATUS_META, type Order, type OrderStatus } from "@/lib/types";
+import { OrderRating } from "../orders/OrderRating";
 
 type Mode = "signin" | "signup" | "code";
 
@@ -413,6 +414,21 @@ export function AccountClient() {
                             </Link>
                           </div>
                         </div>
+                        {o.status !== "cancelled" && (
+                          <div className="border-t border-[#f0e7da] bg-[#fbf8f2] px-5 py-4">
+                            <OrderRating
+                              orderNumber={o.order_number}
+                              token={o.tracking_token ?? undefined}
+                              contact={o.tracking_token ? undefined : user.email ?? undefined}
+                              initialRating={o.rating ?? null}
+                              initialReview={o.review ?? null}
+                              initialRatedAt={o.rated_at ?? null}
+                              onRated={(r) =>
+                                setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, rating: r.rating, review: r.review, rated_at: r.rated_at } : x)))
+                              }
+                            />
+                          </div>
+                        )}
                       </li>
                     );
                   })}

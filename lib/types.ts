@@ -102,6 +102,9 @@ export interface Order {
   payment_status: PaymentStatus;
   status: OrderStatus;
   notes?: string | null;
+  rating?: number | null;
+  review?: string | null;
+  rated_at?: string | null;
   created_at: string;
   updated_at?: string;
   items?: OrderItem[];

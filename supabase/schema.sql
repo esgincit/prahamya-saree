@@ -156,9 +156,22 @@ create table if not exists public.orders (
   payment_status text not null default 'pending' check (payment_status in ('pending', 'paid', 'failed', 'refunded')),
   status text not null default 'placed' check (status in ('placed', 'confirmed', 'finishing', 'quality_check', 'shipped', 'out_for_delivery', 'delivered', 'cancelled')),
   notes text,
+  rating integer check (rating between 1 and 5),
+  review text,
+  rated_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade path for existing projects: per-order star rating + review
+alter table public.orders add column if not exists rating integer;
+alter table public.orders add column if not exists review text;
+alter table public.orders add column if not exists rated_at timestamptz;
+do $$
+begin
+  alter table public.orders add constraint orders_rating_check check (rating between 1 and 5);
+exception when duplicate_object then null;
+end $$;
 
 create index if not exists orders_created_idx on public.orders (created_at desc);
 create index if not exists orders_email_idx on public.orders (lower(customer_email));
@@ -553,6 +566,9 @@ as $$
     'payment_status', p_order.payment_status,
     'status', p_order.status,
     'notes', p_order.notes,
+    'rating', p_order.rating,
+    'review', p_order.review,
+    'rated_at', p_order.rated_at,
     'created_at', p_order.created_at,
     'updated_at', p_order.updated_at,
     'items', coalesce((

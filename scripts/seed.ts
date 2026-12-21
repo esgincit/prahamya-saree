@@ -193,11 +193,12 @@ async function main() {
       await db.query(
         `insert into public.orders (id, order_number, tracking_token, customer_name, customer_email, customer_phone,
            shipping_address, subtotal, discount, shipping, total, coupon_code, payment_method, payment_status, status,
-           notes, created_at, updated_at)
-         values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+           notes, created_at, updated_at, rating, review, rated_at)
+         values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
         [o.id, o.order_number, o.tracking_token, o.customer_name, o.customer_email, o.customer_phone,
           JSON.stringify(o.shipping_address), o.subtotal, o.discount, o.shipping, o.total, o.coupon_code,
-          o.payment_method, o.payment_status, o.status, o.notes ?? null, o.created_at, o.updated_at],
+          o.payment_method, o.payment_status, o.status, o.notes ?? null, o.created_at, o.updated_at,
+          o.rating ?? null, o.review ?? null, o.rated_at ?? null],
       );
       for (const it of o.items ?? []) {
         await db.query(

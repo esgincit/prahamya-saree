@@ -49,13 +49,22 @@ All keys live in `.env.local`, which is git-ignored. Never commit that file or e
 | Journal | `/blogs` | Category filters, featured story, card grid |
 | Article | `/blogs/[slug]` | Markdown-rendered editorial with pull quotes, related stories |
 | Talk to our Expert | `/expert` | Hero, how-it-works, FAQ and consultation booking form → real-time admin inbox |
-| Account | `/account` | Sign up (SMTP email verification), password sign in, 6-digit email-code sign in, order history |
+| Account | `/account` | Sign up (SMTP email verification), password sign in, 6-digit email-code sign in, order history with tracking links and per-order star ratings |
+| Order rating | inside `/orders/[number]` and `/account` | Customers rate each non-cancelled order 1–5 stars with an optional written review; ratings can be edited any time |
 | Verify email | `/verify-email?token=` | One-click confirmation page for new signups · sends welcome email |
 | Forgot / reset password | `/forgot-password`, `/reset-password?token=` | Emailed 60-minute single-use reset link, password change confirmation email |
 | Wishlist | `/wishlist` | Device-persistent wishlist with live stock |
 | Our Story | `/about` | Brand story, values, stats |
 
 Wishlist and bag are persisted in `localStorage` and synced across tabs.
+
+### Per-order star ratings
+
+- Orders store `rating` (1–5), optional `review` (up to 1,000 characters) and `rated_at`. Cancelled orders cannot be rated; customers can update their rating and review at any time.
+- Customers rate orders from the **live tracking page** (`/orders/[number]`) or their **account order history** (`/account`) using the reusable `components/orders/OrderRating.tsx` star widget (hover states, accessible radio group, optional review, edit/cancel).
+- `POST /api/orders/[orderNumber]/rating` authorizes the request with either the order's UUID tracking token (link/account) or the checkout email / phone (contact lookup), validates the rating, rejects cancelled orders, saves it and returns the refreshed public order payload.
+- Tracking, account APIs and RPC order payloads include `rating`, `review` and `rated_at`. Saving a rating triggers realtime updates so the admin order table/detail modal reflects it immediately.
+- Admin **Orders** shows star ratings in a dedicated column and the full stars + written review inside the order detail modal. Seeded demo orders `PRG-20261209-A00001` and `PRG-20261217-A00002` carry sample ratings.
 
 ### SEO & discoverability
 
@@ -99,7 +108,7 @@ Security notes:
 Protected by Supabase Auth + role check (`profiles.role = 'admin'`) in the proxy, the server layout and every API route.
 
 - **Overview** — live KPIs, 7-day revenue chart, pipeline breakdown, recent orders, low stock, best sellers, consultations.
-- **Orders** — search / tabs, real-time new-order alerts, detail modal with customer, address, items, totals, timeline, status & payment updates. Changing status inserts a tracking event that appears on the customer's tracking page. Cancel & restock restores inventory.
+- **Orders** — search / tabs, real-time new-order alerts, detail modal with customer, address, items, totals, timeline, status & payment updates, and the customer's star rating + written review. Changing status inserts a tracking event that appears on the customer's tracking page. Cancel & restock restores inventory.
 - **Products** — full CRUD, publish/draft toggle, feature flag, pricing, stock, weave details, and **multi-image upload** with previews, reorder arrows, "make main" and remove.
 - **Media uploads everywhere** — product photos, category covers, journal covers, hero/about images and editorial banners are uploaded directly from the computer or phone into the public Supabase Storage bucket `prahamya-media` (`products/`, `categories/`, `journal/`, `banners/`, `about/`). Multiple files can be dropped or selected at once (up to 10 per product); no URL typing is needed.
 - **Live Inventory** — real-time stock table with inline `− / +`, direct entry and Save; low-stock / sold-out filters; updates broadcast instantly to open product pages, product cards and shopping bags.

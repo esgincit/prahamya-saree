@@ -1430,3 +1430,12 @@ export const sampleOrders: Order[] = [
     ],
   ),
 ];
+
+// A couple of sample orders already carry customer ratings so the admin console
+// and account pages show the star-rating experience from day one.
+sampleOrders[0].rating = 5;
+sampleOrders[0].review = "The Kanjivaram was even more beautiful in person. The muslin wrap, the handwritten note from the weaver — everything felt so personal.";
+sampleOrders[0].rated_at = iso(11, 18);
+sampleOrders[1].rating = 5;
+sampleOrders[1].review = "My stylist helped me pick two sarees over a video call and both were perfect for my sister's wedding. Delivery to Pune was quick and tracked.";
+sampleOrders[1].rated_at = iso(3, 16);

@@ -11,6 +11,7 @@ import {
   Phone,
   RefreshCw,
   Search,
+  Star,
   Truck,
   XCircle,
 } from "lucide-react";
@@ -33,6 +34,22 @@ const TABS: { key: string; label: string; match: (s: OrderStatus) => boolean }[]
 ];
 
 const ALL_STATUSES: OrderStatus[] = [...ORDER_STATUS_FLOW, "cancelled"];
+
+function AdminStars({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          size={12}
+          strokeWidth={1.4}
+          fill={n <= rating ? "currentColor" : "none"}
+          className={n <= rating ? "text-gold" : "text-[#d5c5ad]"}
+        />
+      ))}
+    </span>
+  );
+}
 
 export function AdminOrders() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -238,13 +255,14 @@ export function AdminOrders() {
           <EmptyState title="No orders here" text={query ? "Try a different search term or status filter." : "New orders will appear here the moment they are placed."} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="admin-table w-full min-w-[900px]">
+            <table className="admin-table w-full min-w-[1020px]">
               <thead>
                 <tr>
                   <th>Order</th>
                   <th>Customer</th>
                   <th>Weaves</th>
                   <th>Total</th>
+                  <th>Rating</th>
                   <th>Payment</th>
                   <th>Fulfilment status</th>
                   <th />
@@ -268,6 +286,16 @@ export function AdminOrders() {
                         <p className="mt-0.5 text-[11px] text-muted">{o.items.reduce((s, i) => s + i.quantity, 0)} item(s)</p>
                       </td>
                       <td className="font-medium text-ink">{formatINR(o.total)}</td>
+                      <td>
+                        {o.rating ? (
+                          <div className="flex items-center gap-1.5">
+                            <AdminStars rating={Number(o.rating)} />
+                            <span className="text-[11.5px] font-medium text-ink">{Number(o.rating)}.0</span>
+                          </div>
+                        ) : (
+                          <span className="text-[11.5px] text-muted">—</span>
+                        )}
+                      </td>
                       <td>
                         <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5e4c48]">{o.payment_method === "cod" ? "COD" : "Online"}</p>
                         <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em]", o.payment_status === "paid" ? "bg-[#e9f3ec] text-forest" : o.payment_status === "refunded" ? "bg-[#f1e8e8] text-[#8a4a4a]" : "bg-[#fbf0dc] text-[#996515]")}>
@@ -414,6 +442,28 @@ export function AdminOrders() {
                 {selected.notes && (
                   <p className="mt-3 rounded-sm bg-[#fbf5ea] px-3 py-2 text-[12px] italic leading-relaxed text-[#6c5a56]">Note from customer: “{selected.notes}”</p>
                 )}
+
+                <div className="mt-4 border-t border-[#f0e7da] pt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Customer rating</p>
+                  {selected.rating ? (
+                    <>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <AdminStars rating={Number(selected.rating)} />
+                        <span className="text-[12.5px] font-medium text-ink">{Number(selected.rating)}.0 / 5</span>
+                        {selected.rated_at && <span className="text-[10.5px] text-muted">· {formatDateTime(selected.rated_at)}</span>}
+                      </div>
+                      {selected.review ? (
+                        <p className="mt-2 rounded-sm bg-[#fbf5ea] px-3 py-2 font-display text-[17px] italic leading-[1.5] text-[#3b2b2a]">
+                          &ldquo;{selected.review}&rdquo;
+                        </p>
+                      ) : (
+                        <p className="mt-1.5 text-[11.5px] text-muted">No written review — star rating only.</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="mt-1.5 text-[12px] text-muted">Not rated yet. The customer can rate this order from their account or live tracking page.</p>
+                  )}
+                </div>
               </div>
 
               <div className="rounded-sm border border-[#e9dfd0] bg-[#fffdf9] p-4 sm:p-5">

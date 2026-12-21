@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn, estimatedDelivery, formatDateTime, formatINR } from "@/lib/format";
 import { ORDER_STATUS_FLOW, ORDER_STATUS_META, type Order, type OrderStatus } from "@/lib/types";
+import { OrderRating } from "./OrderRating";
 
 const STEP_ICONS: Record<OrderStatus, typeof ClipboardCheck> = {
   placed: ClipboardCheck,
@@ -325,6 +326,34 @@ export function OrderTracker({
             </div>
           </div>
         </div>
+
+        {/* Star rating for this order */}
+        {order.status !== "cancelled" && (
+          <div className="mt-5 border border-[#e9dfd0] bg-ivory px-5 py-5 sm:px-6 md:px-8">
+            <div className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-10">
+              <div>
+                <p className="eyebrow eyebrow-dark flex items-center gap-2.5">
+                  <span className="inline-block h-px w-6 bg-gold" /> Your feedback
+                </p>
+                <h3 className="mt-2 font-display text-[26px] leading-tight text-ink">Rate this order</h3>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                  How was your Prahamya experience? Your star rating helps our weavers, stylists and delivery team keep improving.
+                </p>
+              </div>
+              <OrderRating
+                orderNumber={order.order_number}
+                token={token}
+                contact={contact}
+                initialRating={order.rating ?? null}
+                initialReview={order.review ?? null}
+                initialRatedAt={order.rated_at ?? null}
+                onRated={(r) =>
+                  setOrder((prev) => (prev ? { ...prev, rating: r.rating, review: r.review, rated_at: r.rated_at } : prev))
+                }
+              />
+            </div>
+          </div>
+        )}
 
         <div className="mt-7 grid gap-7 lg:grid-cols-[1.35fr_0.65fr]">
           {/* ───────── Timeline ───────── */}
