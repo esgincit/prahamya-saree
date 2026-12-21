@@ -4,13 +4,38 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Heart, MessageCircle, Phone, Scissors, Sparkles, Star, Video } from "lucide-react";
 import { ExpertForm } from "@/components/expert/ExpertForm";
 import { Reveal } from "@/components/ui/Reveal";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getSettings } from "@/lib/data";
+import { DEFAULT_OG_IMAGE, SEO_KEYWORDS, absoluteUrl, breadcrumbSchema, faqSchema } from "@/lib/seo";
+
+const EXPERT_TITLE = "Talk to Our Expert — Free Saree Styling Consultation in Bangalore & Online";
+const EXPERT_DESCRIPTION =
+  "Book a free styling consultation with a Prahamya saree expert. Personal curation for brides, wedding guests and gifting — on video, WhatsApp or in-studio. Serving Bangalore and all of India.";
 
 export const metadata: Metadata = {
-  title: "Talk to Our Expert — Complimentary Saree Styling Consultation",
-  description:
-    "Book a free styling consultation with a Prahamya saree expert. Personal curation for brides, wedding guests, festive shoppers and gifting — on video, WhatsApp or in-studio.",
+  title: EXPERT_TITLE,
+  description: EXPERT_DESCRIPTION,
+  keywords: ["saree stylist consultation", "bridal saree consultation Bangalore", "saree styling expert online", "personal saree shopper India", ...SEO_KEYWORDS],
+  alternates: { canonical: "/expert" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/expert",
+    siteName: "Prahamya",
+    title: `${EXPERT_TITLE} | Prahamya`,
+    description: EXPERT_DESCRIPTION,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Talk to a Prahamya saree expert — free styling consultation" }],
+  },
+  twitter: { card: "summary_large_image", title: EXPERT_TITLE, description: EXPERT_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
 };
+
+const FAQS = [
+  { q: "Is the consultation really free?", a: "Yes, completely. There is no charge and no obligation to buy. We want you to find the right saree, even if it is not from us today." },
+  { q: "Can you help me choose a bridal trousseau?", a: "Absolutely. Share your wedding dates, ceremonies and colour palette, and your expert will curate a ceremony-by-ceremony plan across Kanjivarams, Banarasis, tissues and georgettes." },
+  { q: "Do you help with blouse design and draping?", a: "Yes. We guide you on necklines, sleeves, fabrics and the drape style that suits your body and occasion. Our tailor can also stitch your blouse to your measurements." },
+  { q: "Can you arrange fabric close-ups or a video call?", a: "Of course. For outstation and international clients we arrange a live video walkthrough, or send detailed daylight videos of the sarees you shortlist." },
+  { q: "Do you offer saree styling consultations for customers in Bangalore?", a: "Yes. Our stylists help customers across Bangalore and all of India over video call or WhatsApp — with fabric close-ups, drape guidance and blouse recommendations. We also welcome clients to our studio in Chennai by appointment." },
+];
 
 export default async function ExpertPage() {
   const settings = await getSettings();
@@ -20,6 +45,36 @@ export default async function ExpertPage() {
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            ...breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Talk to Our Expert", path: "/expert" },
+            ]),
+            "@id": `${absoluteUrl("/expert")}#breadcrumb`,
+          },
+          {
+            ...faqSchema(FAQS),
+            "@id": `${absoluteUrl("/expert")}#faq`,
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            "@id": `${absoluteUrl("/expert")}#service`,
+            name: "Prahamya Saree Styling Consultation",
+            serviceType: "Personal saree styling and bridal trousseau consultation",
+            description: EXPERT_DESCRIPTION,
+            provider: { "@id": `${absoluteUrl("/")}#organization` },
+            areaServed: [
+              { "@type": "City", name: "Bangalore" },
+              { "@type": "Country", name: "India" },
+            ],
+            offers: { "@type": "Offer", price: 0, priceCurrency: "INR", availability: "https://schema.org/InStock" },
+          },
+        ]}
+      />
+
       {/* Hero */}
       <section className="paper-texture relative overflow-hidden">
         <div className="pointer-events-none absolute -right-32 top-0 h-[460px] w-[460px] rounded-full bg-gold/10 blur-3xl" />
@@ -199,12 +254,7 @@ export default async function ExpertPage() {
           <p className="eyebrow eyebrow-dark text-center">Good to know</p>
           <h2 className="mt-2 text-center font-display text-[34px] text-wine md:text-[42px]">Questions, answered</h2>
           <div className="mt-8 space-y-3">
-            {[
-              { q: "Is the consultation really free?", a: "Yes, completely. There is no charge and no obligation to buy. We want you to find the right saree, even if it is not from us today." },
-              { q: "Can you help me choose a bridal trousseau?", a: "Absolutely. Share your wedding dates, ceremonies and colour palette, and your expert will curate a ceremony-by-ceremony plan across Kanjivarams, Banarasis, tissues and georgettes." },
-              { q: "Do you help with blouse design and draping?", a: "Yes. We guide you on necklines, sleeves, fabrics and the drape style that suits your body and occasion. Our tailor can also stitch your blouse to your measurements." },
-              { q: "Can you arrange fabric close-ups or a video call?", a: "Of course. For outstation and international clients we arrange a live video walkthrough, or send detailed daylight videos of the sarees you shortlist." },
-            ].map((item) => (
+            {FAQS.map((item) => (
               <details key={item.q} className="group border border-[#e7dccb] bg-ivory px-5 py-4 open:border-gold/60">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[22px] leading-tight text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}

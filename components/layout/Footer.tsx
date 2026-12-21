@@ -37,8 +37,8 @@ export function Footer({ settings, categories }: { settings: SiteSettings; categ
             </span>
           </Link>
           <p className="mt-5 max-w-[330px] text-[13.5px] leading-[1.85] text-[#d8c9b6]/85">
-            Authentic handwoven sarees, sourced directly from the looms of India. Every weave carries a weaver&apos;s
-            name, a fair price and a story worth passing down.
+            Authentic handwoven sarees, sourced directly from the looms of India and delivered to Bangalore and across
+            India. Every weave carries a weaver&apos;s name, a fair price and a story worth passing down.
           </p>
           <div className="mt-6 flex items-center gap-3">
             <a
@@ -92,6 +92,7 @@ export function Footer({ settings, categories }: { settings: SiteSettings; categ
           <h4 className="font-sans text-[10.5px] font-medium uppercase tracking-[0.24em] text-gold">Discover</h4>
           <ul className="mt-5 space-y-3 text-[13.5px]">
             <li><Link href="/about" className="text-[#e4d7c5]/85 transition-colors hover:text-gold-light">Our Story</Link></li>
+            <li><Link href="/best-sarees-in-bangalore" className="font-medium text-gold-light transition-colors hover:text-gold-pale">Best Sarees in Bangalore</Link></li>
             <li><Link href="/blogs" className="text-[#e4d7c5]/85 transition-colors hover:text-gold-light">The Journal</Link></li>
             <li><Link href="/expert" className="text-[#e4d7c5]/85 transition-colors hover:text-gold-light">Talk to our Expert</Link></li>
             <li><Link href="/track" className="text-[#e4d7c5]/85 transition-colors hover:text-gold-light">Track Your Order</Link></li>

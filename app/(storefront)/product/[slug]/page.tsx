@@ -3,18 +3,51 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Star } from "lucide-react";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import { getCategories, getProduct, getRelatedProducts } from "@/lib/data";
+import { formatINR } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, absoluteAsset, absoluteUrl, breadcrumbSchema, productSchema } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: "Saree Not Found" };
+  if (!product) return { title: "Saree Not Found", robots: { index: false, follow: true } };
+  const url = `/product/${slug}`;
+  const seoTitle = `${product.name} — Authentic ${product.fabric} Saree Online in Bangalore`;
+  const description = `${product.short_description} Buy ${product.name} online at ${formatINR(product.price)} with all-India shipping to Bangalore, live stock, COD & easy returns.`;
+  const imageUrls = (product.images?.length ? product.images : [DEFAULT_OG_IMAGE]).slice(0, 3).map((img) => absoluteAsset(img));
   return {
-    title: `${product.name} — ${product.fabric}`,
-    description: product.short_description,
+    title: { absolute: `${seoTitle} | Prahamya` },
+    description,
+    keywords: [
+      product.name,
+      `${product.fabric} saree`,
+      `${product.weave} saree`,
+      `${product.color} saree`,
+      `buy ${product.name} online`,
+      "authentic sarees Bangalore",
+      "all India shipping sarees",
+      "Prahamya sarees",
+    ],
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url,
+      siteName: "Prahamya",
+      title: `${seoTitle} | Prahamya`,
+      description,
+      images: imageUrls.map((u) => ({ url: u, alt: `${product.name} — authentic handwoven saree at Prahamya` })),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | Prahamya`,
+      description,
+      images: [imageUrls[0]],
+    },
   };
 }
 
@@ -35,8 +68,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     { stars: 1, pct: 1 },
   ];
 
+  const path = `/product/${product.slug}`;
+  const crumbs = breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Shop All Sarees", path: "/shop" },
+    { name: category?.name ?? "Sarees", path: category ? `/collections/${category.slug}` : "/shop" },
+    { name: product.name, path },
+  ]);
+
   return (
     <>
+      <JsonLd
+        data={[
+          productSchema(product, path),
+          {
+            ...crumbs,
+            "@id": `${absoluteUrl(path)}#breadcrumb`,
+          },
+        ]}
+      />
+
       {/* Breadcrumb */}
       <div className="border-b border-[#ece2d3] bg-[#f8f2e9]">
         <div className="shell flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-3 text-[10.5px] uppercase tracking-[0.14em] text-muted">

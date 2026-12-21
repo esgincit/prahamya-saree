@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   CalendarDays,
   Check,
+  MapPin,
   MessageCircle,
   RefreshCcw,
   Scissors,
@@ -17,14 +18,42 @@ import {
   Video,
 } from "lucide-react";
 import { ProductTabs } from "@/components/home/ProductTabs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Reveal } from "@/components/ui/Reveal";
 import { getBlogPosts, getCategories, getProducts, getSettings, getTestimonials } from "@/lib/data";
 import { formatDate } from "@/lib/format";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  SEO_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+  itemListSchema,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Prahamya — Authentic Handwoven Sarees | Six Yards of Quiet Luxury",
+  title: { absolute: "Best Sarees in Bangalore | Authentic Handwoven Sarees Online | Prahamya" },
   description:
-    "Shop handpicked Kanjivarams, Banarasis, Chanderis and handloom cottons directly from India's master weavers. Bridal, festive, daily wear, kids and gifting edits.",
+    "Looking for the best sarees in Bangalore? Shop authentic handwoven Kanjivaram, Banarasi, Chanderi & handloom cotton sarees with all-India shipping, live tracking, COD & easy returns.",
+  keywords: SEO_KEYWORDS,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName: SITE_NAME,
+    title: "Prahamya — Best Authentic Sarees in Bangalore | All India Shipping",
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Prahamya — The Best Sarees in Bangalore · Authentic handwoven sarees · All-India shipping" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Prahamya — Best Authentic Sarees in Bangalore | All India Shipping",
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 const MARQUEE = [
@@ -61,9 +90,28 @@ export default async function HomePage() {
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("Namaste Prahamya! I'd like a styling consultation.")}`;
   const recentPosts = posts.slice(0, 3);
   const homeTestimonials = testimonials.slice(0, 3);
+  const featuredSeo = [...products]
+    .sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || b.rating - a.rating)
+    .slice(0, 8);
 
   return (
     <>
+      <JsonLd
+        data={[
+          organizationSchema(settings),
+          websiteSchema(),
+          {
+            ...itemListSchema({
+              name: "Best Sarees in Bangalore — Authentic Handwoven Sarees with All-India Shipping",
+              description: DEFAULT_DESCRIPTION,
+              products: featuredSeo,
+              path: "/",
+            }),
+            "@id": `${SITE_URL}/#featured-sarees`,
+          },
+        ]}
+      />
+
       {/* ─────────────── HERO ─────────────── */}
       <section className="paper-texture relative overflow-hidden">
         <div className="pointer-events-none absolute -left-40 top-10 h-[480px] w-[480px] rounded-full bg-[#e9c98e]/20 blur-3xl" />
@@ -589,6 +637,72 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ─────────────── SEO: BEST SAREES IN BANGALORE · ALL-INDIA SHIPPING ─────────────── */}
+      <section className="relative overflow-hidden border-t border-gold/25 bg-[#f4ebdd] py-14 md:py-20">
+        <div className="pointer-events-none absolute -right-24 top-0 h-[360px] w-[360px] rounded-full bg-gold/10 blur-3xl" />
+        <div className="shell relative grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+          <Reveal>
+            <p className="eyebrow eyebrow-dark flex items-center gap-3">
+              <span className="inline-block h-px w-8 bg-gold" /> Authentic Sarees · Bangalore &amp; All India Shipping
+            </p>
+            <h2 className="mt-3 font-display text-[36px] leading-[1.04] text-wine md:text-[46px]">
+              Searching for the <em className="font-normal">best sarees in Bangalore?</em>
+            </h2>
+            <p className="mt-4 max-w-[600px] text-[14.5px] leading-[1.9] text-[#5c4a46]">
+              Prahamya brings you <strong className="font-medium text-ink">authentic handwoven sarees</strong> — pure zari
+              Kanjivarams, Banarasi katans, Chanderis and breathable handloom cottons — sourced directly from master
+              weavers and delivered to <strong className="font-medium text-ink">Bangalore and every pincode across India</strong>.
+              Every saree is Silk Mark or handloom certified, hand-finished in our atelier, and backed by live order
+              tracking, easy 7-day returns and Cash on Delivery.
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {["All-India Shipping", "Bangalore Delivery in 4–6 Days", "COD Available", "Free Shipping Above ₹2,999", "7-Day Returns"].map((tag) => (
+                <span key={tag} className="inline-flex items-center gap-1.5 border border-[#dccbb0] bg-ivory px-3 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#6e542c]">
+                  <Check size={11} className="text-gold" /> {tag}
+                </span>
+              ))}
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href="/best-sarees-in-bangalore" className="btn btn-wine">
+                Explore Sarees in Bangalore <ArrowRight size={14} />
+              </Link>
+              <Link href="/shop" className="btn btn-outline">
+                Shop All Sarees
+              </Link>
+            </div>
+
+            <p className="mt-5 text-[12px] leading-relaxed text-muted">
+              Popular searches:{" "}
+              <Link href="/shop?q=Kanjivaram" className="text-wine underline decoration-gold underline-offset-4">Kanjivaram sarees online</Link>{" · "}
+              <Link href="/collections/bride" className="text-wine underline decoration-gold underline-offset-4">bridal sarees in Bangalore</Link>{" · "}
+              <Link href="/collections/daily-wear" className="text-wine underline decoration-gold underline-offset-4">handloom cotton sarees</Link>{" · "}
+              <Link href="/collections/gifting" className="text-wine underline decoration-gold underline-offset-4">saree gifting</Link>
+            </p>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { icon: MapPin, title: "Bangalore delivery", text: "Hand-finished in 2–3 days and delivered to Bangalore in 4–6 working days." },
+                { icon: Truck, title: "All-India shipping", text: "Insured, tracked delivery to every serviceable pincode across India." },
+                { icon: BadgeCheck, title: "100% authentic sarees", text: "Silk Mark certified silks and handloom-certified weaves, direct from the loom." },
+                { icon: Sparkles, title: "Free styling consultation", text: "Video or WhatsApp help choosing your saree, blouse and drape." },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="border border-[#e3d6c2] bg-ivory/80 p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-[#f8f1e6] text-gold">
+                    <Icon size={18} strokeWidth={1.6} />
+                  </span>
+                  <h3 className="mt-3.5 font-display text-[22px] leading-none text-wine">{title}</h3>
+                  <p className="mt-2 text-[12.5px] leading-[1.75] text-muted">{text}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 

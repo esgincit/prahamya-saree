@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SEO_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -17,16 +18,54 @@ const jost = Jost({
   display: "swap",
 });
 
+const DEFAULT_TITLE = "Prahamya — Best Authentic Sarees in Bangalore | All India Shipping";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Prahamya — Authentic Handwoven Sarees | Authentrix Sarees",
+    default: DEFAULT_TITLE,
     template: "%s | Prahamya",
   },
-  description:
-    "Prahamya is a marketplace for authentic handwoven sarees — Kanjivarams, Banarasis, Chanderis, handloom cottons and more, sourced directly from India's master weavers.",
-  keywords: ["Prahamya", "sarees", "Kanjivaram", "Banarasi", "handloom", "bridal sarees", "authentic sarees"],
-  icons: { icon: "/icon.png" },
+  description: DEFAULT_DESCRIPTION,
+  keywords: SEO_KEYWORDS,
+  applicationName: SITE_NAME,
+  authors: [{ name: "Prahamya — Authentrix Sarees", url: SITE_URL }],
+  creator: "Prahamya — Authentrix Sarees",
+  publisher: "Prahamya — Authentrix Sarees",
+  category: "Shopping — Sarees & Ethnic Wear",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName: SITE_NAME,
+    title: "Prahamya — Authentic Handwoven Sarees | Bangalore & All India Shipping",
+    description: DEFAULT_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "Prahamya — The Best Sarees in Bangalore · Authentic handwoven sarees · All-India shipping",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Prahamya — Best Authentic Sarees in Bangalore | All India Shipping",
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: false, address: false, email: false },
 };
 
 export const viewport: Viewport = {

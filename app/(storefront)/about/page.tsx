@@ -5,9 +5,20 @@ import { ArrowRight, Award, Heart, Leaf, MapPin, Sparkles } from "lucide-react";
 import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Our Story — The House of Prahamya",
+  title: { absolute: "Our Story — The House of Prahamya | Authentic Handwoven Sarees from India" },
   description:
-    "Prahamya exists to take authentic handwoven sarees from India's master weavers directly to your wardrobe — fairly priced, honestly made and beautifully finished.",
+    "Prahamya exists to take authentic handwoven sarees from India's master weavers directly to your wardrobe — fairly priced, honestly made and delivered to Bangalore and across India.",
+  keywords: ["Prahamya story", "authentic handwoven sarees India", "direct from weavers sarees", "Silk Mark sarees", "sarees Bangalore online"],
+  alternates: { canonical: "/about" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/about",
+    siteName: "Prahamya",
+    title: "Our Story — The House of Prahamya",
+    description: "Authentic handwoven sarees, sourced directly from India's master weavers and delivered across India.",
+    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "Prahamya — The Best Sarees in Bangalore · Authentic handwoven sarees" }],
+  },
 };
 
 export default async function AboutPage() {

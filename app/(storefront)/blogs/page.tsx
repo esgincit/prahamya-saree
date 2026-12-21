@@ -3,15 +3,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getBlogPosts } from "@/lib/data";
 import { cn, formatDate } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, absoluteUrl, breadcrumbSchema } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+const BLOG_TITLE = "The Saree Journal — Style Guides, Weaving Heritage & Care";
+const BLOG_DESCRIPTION =
+  "Saree styling guides, drape tutorials, bridal trousseau checklists and weaver stories from Prahamya — your guide to authentic handwoven sarees in Bangalore and across India.";
+
 export const metadata: Metadata = {
-  title: "The Journal — Stories of Weave, Grace & Gifting",
-  description:
-    "Notes from the Prahamya atelier — weaving heritage, bridal trousseau guides, saree draping tutorials, care rituals and stories of India's master weavers.",
+  title: { absolute: `${BLOG_TITLE} | Prahamya` },
+  description: BLOG_DESCRIPTION,
+  keywords: ["saree styling guide", "how to drape a saree", "bridal trousseau checklist", "Kanjivaram weaving story", "saree care tips", "authentic sarees Bangalore", "handloom sarees India"],
+  alternates: { canonical: "/blogs" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/blogs",
+    siteName: "Prahamya",
+    title: `${BLOG_TITLE} | Prahamya`,
+    description: BLOG_DESCRIPTION,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "The Prahamya Journal — stories of weave, grace and gifting" }],
+  },
+  twitter: { card: "summary_large_image", title: BLOG_TITLE, description: BLOG_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
 };
 
 export default async function BlogsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
@@ -25,6 +42,36 @@ export default async function BlogsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            ...breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "The Journal", path: "/blogs" },
+            ]),
+            "@id": `${absoluteUrl("/blogs")}#breadcrumb`,
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            "@id": `${absoluteUrl("/blogs")}#blog`,
+            name: "The Prahamya Journal",
+            description: BLOG_DESCRIPTION,
+            url: absoluteUrl("/blogs"),
+            inLanguage: "en-IN",
+            publisher: { "@id": `${absoluteUrl("/")}#organization` },
+            blogPost: posts.map((p) => ({
+              "@type": "BlogPosting",
+              headline: p.title,
+              url: absoluteUrl(`/blogs/${p.slug}`),
+              datePublished: p.published_at,
+              author: { "@type": "Person", name: p.author },
+              image: absoluteUrl(p.cover_image),
+            })),
+          },
+        ]}
+      />
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#270811] py-14 text-[#f7ead7] md:py-20">
         <div className="absolute inset-y-0 right-0 hidden w-[48%] md:block">

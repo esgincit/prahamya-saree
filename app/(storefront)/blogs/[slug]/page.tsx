@@ -3,19 +3,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, Sparkles } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getBlogPost, getBlogPosts } from "@/lib/data";
 import { formatDate, renderArticle } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, absoluteAsset, absoluteUrl, articleSchema, breadcrumbSchema } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogPost(slug);
-  if (!post) return { title: "Story Not Found" };
+  if (!post) return { title: "Story Not Found", robots: { index: false, follow: true } };
+  const url = `/blogs/${slug}`;
+  const title = `${post.title} | Prahamya Journal`;
   return {
-    title: post.title,
+    title: { absolute: title },
     description: post.excerpt,
-    openGraph: { title: post.title, description: post.excerpt, images: [post.cover_image] },
+    keywords: [post.title, post.category, "saree guide", "authentic sarees Bangalore", "handwoven sarees India", "Prahamya journal"],
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      locale: "en_IN",
+      url,
+      siteName: "Prahamya",
+      title,
+      description: post.excerpt,
+      publishedTime: post.published_at,
+      modifiedTime: post.updated_at || post.published_at,
+      authors: [post.author],
+      section: post.category,
+      images: [{ url: absoluteAsset(post.cover_image || DEFAULT_OG_IMAGE), alt: post.title }],
+    },
+    twitter: { card: "summary_large_image", title, description: post.excerpt, images: [absoluteAsset(post.cover_image || DEFAULT_OG_IMAGE)] },
   };
 }
 
@@ -26,9 +45,23 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const all = await getBlogPosts();
   const related = all.filter((p) => p.id !== post.id && p.is_published).slice(0, 3);
   const html = renderArticle(post.content);
+  const path = `/blogs/${slug}`;
 
   return (
     <article className="bg-cream pb-20">
+      <JsonLd
+        data={[
+          articleSchema(post, path),
+          {
+            ...breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "The Journal", path: "/blogs" },
+              { name: post.title, path },
+            ]),
+            "@id": `${absoluteUrl(path)}#breadcrumb`,
+          },
+        ]}
+      />
       {/* Header */}
       <header className="paper-texture relative overflow-hidden border-b border-[#eadfce] pb-10 pt-10 md:pb-12 md:pt-14">
         <div className="shell mx-auto max-w-[880px] text-center">

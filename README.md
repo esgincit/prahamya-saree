@@ -33,7 +33,8 @@ All keys live in `.env.local`, which is git-ignored. Never commit that file or e
 
 | Page | Route | Highlights |
 | --- | --- | --- |
-| Home | `/` | Editorial arch hero, animated value marquee, *Shop by Occasion* arches, live New Arrivals tabs, bridal & gifting editorials, weave library, styling concierge, testimonials, journal |
+| Home | `/` | Editorial arch hero, animated value marquee, *Shop by Occasion* arches, live New Arrivals tabs, bridal & gifting editorials, weave library, styling concierge, testimonials, journal, Bangalore/All-India SEO block |
+| **Best Sarees in Bangalore** | `/best-sarees-in-bangalore` | SEO landing page targeting “best sarees in Bangalore”, “authentic sarees” and “all-India shipping” — hero, trust strip, bestsellers, occasion edits, Bangalore area + India city coverage, shipping/authenticity sections and 6 FAQs with `FAQPage` schema |
 | Shop all | `/shop` | Search (`?q=`), category / price / fabric filters, in-stock toggle, sorting, live stock badges |
 | Daily Wear | `/collections/daily-wear` | Handloom cottons, chanderis, linens |
 | Events | `/collections/event` | Katan silks, organzas, georgettes |
@@ -55,6 +56,22 @@ All keys live in `.env.local`, which is git-ignored. Never commit that file or e
 | Our Story | `/about` | Brand story, values, stats |
 
 Wishlist and bag are persisted in `localStorage` and synced across tabs.
+
+### SEO & discoverability
+
+- **Target keywords:** *best sarees in Bangalore*, *best sarees in Bengaluru*, *authentic sarees*, *authentic handwoven sarees*, *buy sarees online Bangalore*, *Kanjivaram / Banarasi / bridal sarees Bangalore*, *all-India shipping sarees*.
+- **Metadata:** root layout sets `metadataBase`, default title/description, keywords, OpenGraph, Twitter cards, robots directives and icons from `lib/seo.ts`. Every indexable page overrides title, description, keywords, canonical URL and social image.
+- **Social card:** dedicated 1200×630 `/images/og-image.jpg` (“The Best Sarees in Bangalore · Authentic handwoven sarees · All-India shipping”).
+- **Structured data (JSON-LD):**
+  - Home: `ClothingStore`/Organization (with `areaServed` Bangalore + India), `WebSite` + `SearchAction`, featured `ItemList`
+  - Landing page: Organization, `WebPage`, `BreadcrumbList`, `FAQPage`, bestseller `ItemList`
+  - Shop / collections: `CollectionPage` + `ItemList`, `BreadcrumbList`
+  - Products: `Product` with price, availability (from live stock), SKU, ratings and INR offer; `BreadcrumbList`
+  - Journal: `BlogPosting`/`Blog`, `BreadcrumbList`
+  - Expert page: `Service`, `FAQPage`, `BreadcrumbList`
+- **Crawl files:** `app/robots.ts` allows the storefront and blocks `/admin`, `/api`, cart/checkout/account/order/auth pages; `app/sitemap.ts` generates static pages, collections, all active products and published journal posts with image entries.
+- **Internal linking:** homepage SEO block, footer “Best Sarees in Bangalore” link, collection-page links to the Bangalore landing page, and popular-search chips.
+- Set `NEXT_PUBLIC_SITE_URL` to your production domain before building so canonicals, OpenGraph URLs, sitemap and JSON-LD all use the live domain.
 
 ### Account & email flows (SMTP via Nodemailer)
 
@@ -153,7 +170,11 @@ lib/
   auth-tokens.ts       hashed one-time email tokens, cooldowns, OTP attempt limiting
   email/mailer.ts      Nodemailer SMTP transport
   email/templates.ts   branded HTML/text email templates
+  seo.ts               metadata helpers, keyword list, JSON-LD schema builders
   email/notifications.ts  order/signup/password notification helpers
+app/sitemap.ts         dynamic XML sitemap (pages, collections, products, journal)
+app/robots.ts          crawl rules
+app/(storefront)/best-sarees-in-bangalore/   SEO landing page for Bangalore + all-India shipping
 proxy.ts               Next 16 proxy protecting /admin/* (refreshes Supabase session)
 supabase/schema.sql    full database schema, RLS, RPCs, grants, realtime publication
 scripts/seed.ts        idempotent setup + seed script
